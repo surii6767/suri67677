@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Apartment 7C</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#050505;
+    color:#d8d8d8;
+    font-family:Georgia, serif;
+    overflow-x:hidden;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px;
+    transition:background 1s;
+}
+
+/* subtle screen flicker */
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.015),
+        rgba(255,255,255,0.015) 1px,
+        transparent 1px,
+        transparent 2px
+    );
+    pointer-events:none;
+    animation:flicker 0.15s infinite;
+}
+
+@keyframes flicker{
+    0%{opacity:.96;}
+    50%{opacity:1;}
+    100%{opacity:.97;}
+}
+
+.container{
+    width:100%;
+    max-width:850px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+    font-size:3rem;
+    letter-spacing:4px;
+    color:#f2f2f2;
+}
+
+.story-box{
+    background:rgba(20,20,20,0.75);
+    border:1px solid #333;
+    padding:45px;
+    min-height:320px;
+    line-height:2;
+    font-size:1.15rem;
+    position:relative;
+    box-shadow:0 0 30px rgba(0,0,0,0.7);
+}
+
+#line{
+    opacity:0;
+    animation:fadeIn 1.8s forwards;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(8px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.arrow{
+    margin-top:30px;
+    display:flex;
+    justify-content:flex-end;
+}
+
+button{
+    background:none;
+    border:none;
+    color:#999;
+    font-size:2.5rem;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    color:white;
+    transform:translateX(5px);
+}
+
+.red{
+    color:#9e0000;
+}
+
+.glitch{
+    animation:glitch 0.15s infinite;
+}
+
+.shake{
+    animation:shake 0.2s infinite;
+}
+
+@keyframes shake{
+    0%{transform:translate(1px,1px);}
+    25%{transform:translate(-1px,0);}
+    50%{transform:translate(1px,-1px);}
+    75%{transform:translate(-1px,1px);}
+    100%{transform:translate(0);}
+}
+@keyframes glitch{
+    0%{transform:translate(0);}
+    25%{transform:translate(1px,-1px);}
+    50%{transform:translate(-1px,1px);}
+    75%{transform:translate(1px,1px);}
+    100%{transform:translate(0);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>APARTMENT 7C</h1>
+
+    <div class="story-box">
+
+        <div id="line"></div>
+
+        <div class="arrow">
+            <button onclick="nextLine()">➜</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- AMBIENT MUSIC -->
+
+<audio id="ambient" loop>
+    <source src="ambient.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="rain" loop>
+    <source src="rain.mp3" type="audio/mpeg">
+</audio>
+
+<!-- SOUND EFFECTS -->
+
+<audio id="thud">
+    <source src="thud.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="steps">
+    <source src="footsteps.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="scream">
+    <source src="scream.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="creak">
+    <source src="creak.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="woodcreak">
+    <source src="woodcreak.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+const lines = [
+
+"The rain had followed Evelyn home the entire evening.",
+
+"By the time she finally stepped into the apartment building, the bottoms of her jeans clung damply to her ankles.",
+
+"The lobby buzzed softly with fluorescent lighting as she dragged her suitcase toward the elevator.",
+
+"The elevator groaned slowly upward toward the seventh floor.",
+
+"The hallway outside apartment 7C smelled faintly of mildew and dust.",
+
+"Everything here felt slightly too old.",
+
+"The walls. The smell. The silence.",
+
+"Especially the silence.",
+
+"Then something thudded above her.",
+
+"Evelyn froze instinctively, her eyes lifting toward the ceiling.",
+
+"Creak.",
+
+"A slow footstep stretched across the ceiling overhead.",
+
+"Creak. Creak. Creak.",
+
+"The footsteps were too deliberate.",
+
+"3:13 AM.",
+
+"Then the scream came.",
+
+"The sound tore violently through the ceiling above her.",
+
+"Pain.",
+
+"The scream cut off abruptly.",
+
+"Silence crashed down afterward so fast it made her ears ring.",
+
+"<span class='red glitch'>Then, very slowly, a single floorboard creaked directly over her bed.</span>"
+
+];
+
+let index = 0;
+
+function nextLine(){
+
+    const lineDiv = document.getElementById("line");
+
+    // START AMBIENCE ON FIRST CLICK
+    const audioCtx = new AudioContext();
+
+const audio = new Audio("scream.mp3");
+const source = audioCtx.createMediaElementSource(audio);
+
+const gainNode = audioCtx.createGain();
+gainNode.gain.value = 3.0; // louder than normal
+
+source.connect(gainNode);
+gainNode.connect(audioCtx.destination);
+
+audio.play();
+
+if(index === 0){
+
+    const ambient = document.getElementById("ambient");
+    const rain = document.getElementById("rain");
+
+    ambient.volume = 0.45;
+    rain.volume = 0.5;
+
+    ambient.play();
+    rain.play();
+}
+
+if(lines[index].includes("scream")){
+    lineDiv.classList.add("shake");
+}
+    // SOUND TRIGGERS
+
+    if(lines[index].includes("thudded")){
+        document.getElementById("thud").play();
+    }
+
+    if(lines[index].includes("footstep")){
+
+    const steps = document.getElementById("steps");
+
+    steps.currentTime = 0;
+    steps.volume = 0.8;
+
+    steps.play();
+}
+    if(lines[index].includes("scream")){
+        document.getElementById("scream").play();
+    }
+
+    if(lines[index].includes("floorboard")){
+        document.getElementById("creak").play();
+        document.body.style.background = "#000";
+    }
+    if(lines[index].includes("Creak")){
+
+    const creak = document.getElementById("woodcreak");
+
+    creak.currentTime = 0;
+    creak.volume = 1;
+
+    creak.play();
+}
+
+    lineDiv.style.animation = "none";
+    void lineDiv.offsetWidth;
+
+    lineDiv.innerHTML = lines[index];
+
+    lineDiv.style.animation = "fadeIn 1.8s forwards";
+
+    index++;
+
+    // stop button at end
+    if(index >= lines.length){
+        document.querySelector("button").style.display = "none";
+    }
+
+    
+}
+
+</script>
+
+</body>
+</html>
