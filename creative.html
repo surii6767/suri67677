@@ -242,32 +242,44 @@ const lines = [
 
 ];
 
+
+
 let index = 0;
+
+const audioCtx = new AudioContext();
+
+function boostAudio(audioElement, gainValue){
+
+    const source = audioCtx.createMediaElementSource(audioElement);
+
+    const gainNode = audioCtx.createGain();
+
+    gainNode.gain.value = gainValue;
+
+    source.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    return gainNode;
+}
+
+const stepsAudio = document.getElementById("steps");
+const creakAudio = document.getElementById("woodcreak");
+
+boostAudio(stepsAudio, 2.5); // louder footsteps
+boostAudio(creakAudio, 3.5); // VERY loud creaks
 
 function nextLine(){
 
     const lineDiv = document.getElementById("line");
 
     // START AMBIENCE ON FIRST CLICK
-    const audioCtx = new AudioContext();
-
-const audio = new Audio("scream.mp3");
-const source = audioCtx.createMediaElementSource(audio);
-
-const gainNode = audioCtx.createGain();
-gainNode.gain.value = 3.0; // louder than normal
-
-source.connect(gainNode);
-gainNode.connect(audioCtx.destination);
-
-audio.play();
-
+    
 if(index === 0){
 
     const ambient = document.getElementById("ambient");
     const rain = document.getElementById("rain");
 
-    ambient.volume = 0.45;
+    ambient.volume = 0.25;
     rain.volume = 0.5;
 
     ambient.play();
@@ -323,6 +335,18 @@ if(lines[index].includes("scream")){
     if(index >= lines.length){
         document.querySelector("button").style.display = "none";
     }
+
+    if(lines[index].includes("footstep")){
+
+    stepsAudio.currentTime = 0;
+    stepsAudio.play();
+}
+
+if(lines[index].includes("Creak")){
+
+    creakAudio.currentTime = 0;
+    creakAudio.play();
+}
 
     
 }
